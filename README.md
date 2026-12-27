@@ -2,8 +2,8 @@
 
 Read only async Rust client for the QuantStratum Flow data API, version 1. The crate is `quantstratum-flow`.
 
-**Draft.** The service is not open and no key exists yet. This client follows the REST contract of Flow at
-the commit in `CONTRACT` and passes its 41 REST examples, copied to `tests/fixtures`. The stream comes later.
+**Draft.** The service is not open and no key exists yet. This client follows the contract of Flow at the
+commit in `CONTRACT` and passes its examples of REST and of the stream, copied to `tests/fixtures`.
 
 ```rust,no_run
 use quantstratum_flow::{ApiKey, FlowClient};
@@ -36,6 +36,39 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 * `Error::Api` has `code`, `retryable`, `retry_after_ms` and `details`. `Error::Protocol` is an answer that breaks the contract.
 * Reads that can be tried again are tried up to four times within the deadline. Drop the future to stop a read.
 * The key is only for servers. It travels in a header, and the client does not follow redirects.
+
+## Stream
+
+```rust,no_run
+use quantstratum_flow::{FlowClient, StreamMessage, Subscription};
+
+async fn follow(flow: &FlowClient) -> quantstratum_flow::Result<()> {
+    let mut stream = flow.stream([Subscription::trades("ETH"), Subscription::book("ETH")])?;
+    let mut last = Vec::new();
+    while let Some(message) = stream.next_message().await? {
+        match message {
+            StreamMessage::TradesSnapshot(data) => last = data.trades, // replaces what you had
+            StreamMessage::TradesUpdate(data) => last.extend(data.trades),
+            StreamMessage::BookSnapshot(data) | StreamMessage::BookUpdate(data) => {
+                println!("{:?}", data.book); // a whole book, or None when there is none
+            }
+            StreamMessage::Disconnected { retry_in, .. } => {
+                println!("old data for now, next try in {retry_in:?}");
+            }
+            other => println!("{other:?}"), // Gap, Resumed, Refused
+        }
+    }
+    println!("the end, after {} prints", last.len());
+    Ok(())
+}
+```
+
+* The client keeps the order, asks for what it missed and connects again alone. After a `Disconnected`, each stream gives
+  `Resumed` (nothing was lost) or a new snapshot (prints in between can be missing: ask `trades` later).
+* `Gap` is a time that Flow did not see. While it lasts its `to_ms` is `None`; another one with the same `from_ms` ends it.
+* `Refused` ends one stream and the others go on. A key that is not valid ends all with `Error::Api` or `Error::StreamClosed`.
+* Read without long pauses. The service closes the connection of a slow reader, and then the client resumes.
+* A dropped `next_message` loses nothing, so it can go in a `select!`. Drop the stream to stop it.
 
 There are no orders, wallets, signing or paper trading. Publication and licence are not decided.
 

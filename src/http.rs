@@ -3,14 +3,19 @@
 use std::time::{Duration, SystemTime};
 use std::{fmt, io};
 
-use reqwest::header::{ACCEPT, AUTHORIZATION, AsHeaderName, HeaderMap, HeaderValue, RETRY_AFTER};
+use reqwest::header::{
+    ACCEPT, AUTHORIZATION, AsHeaderName, CONNECTION, HeaderMap, HeaderValue, RETRY_AFTER,
+    SEC_WEBSOCKET_ACCEPT, SEC_WEBSOCKET_KEY, SEC_WEBSOCKET_VERSION, UPGRADE,
+};
 use reqwest::redirect::Policy;
-use reqwest::{Client, Response, Url};
+use reqwest::{Client, Response, StatusCode, Upgraded, Url};
 use serde_json::{Map, Value};
 use tokio::time::{Instant, sleep, timeout};
+use tokio_tungstenite::tungstenite::handshake::client::generate_key;
+use tokio_tungstenite::tungstenite::handshake::derive_accept_key;
 
 use crate::decode::{Fields, Read, decode_json};
-use crate::error::{ApiError, Error, Limits, Result};
+use crate::error::{ApiError, Error, Limits, Result, StreamError};
 
 /// A key. Its debug form is always redacted.
 #[derive(Clone)]
@@ -65,7 +70,7 @@ impl Default for RetryPolicy {
 
 impl RetryPolicy {
     /// A random wait after the attempt with this number, counted from 1.
-    fn wait(&self, attempt: u32) -> Duration {
+    pub(crate) fn wait(&self, attempt: u32) -> Duration {
         let low = self.base.min(self.cap);
         let high = self
             .base
@@ -108,7 +113,9 @@ impl HttpClient {
             (ACCEPT, HeaderValue::from_static("application/json")),
         ]);
         // A redirect is not followed: the key must not reach another host.
+        // The stream starts as an upgrade, which only HTTP/1.1 has.
         let mut builder = Client::builder()
+            .http1_only()
             .default_headers(headers)
             .redirect(Policy::none());
         if url.scheme() == "http" {
@@ -122,6 +129,18 @@ impl HttpClient {
             retry,
             max_body_bytes,
         })
+    }
+
+    pub(crate) fn deadline(&self) -> Duration {
+        self.deadline
+    }
+
+    pub(crate) fn retry(&self) -> RetryPolicy {
+        self.retry
+    }
+
+    pub(crate) fn max_body_bytes(&self) -> usize {
+        self.max_body_bytes
     }
 
     pub(crate) fn base(&self) -> &str {
@@ -141,16 +160,26 @@ impl HttpClient {
 
     /// Read one JSON answer. The deadline covers every attempt and wait.
     pub(crate) async fn get(&self, path: &str, query: &[(&str, String)]) -> Result<Answer> {
-        timeout(self.deadline, self.attempts(&self.url(path, query)))
+        let url = self.url(path, query);
+        self.retrying(|| self.once(&url)).await
+    }
+
+    /// Open the stream, with the retries and the deadline of a read.
+    pub(crate) async fn open_with_retries(&self) -> Result<Upgraded> {
+        self.retrying(|| self.open()).await
+    }
+
+    async fn retrying<T, F: Future<Output = Result<T>>>(&self, read: impl Fn() -> F) -> Result<T> {
+        timeout(self.deadline, self.attempts(read))
             .await
             .unwrap_or(Err(Error::DeadlineExceeded(self.deadline)))
     }
 
-    async fn attempts(&self, url: &str) -> Result<Answer> {
+    async fn attempts<T, F: Future<Output = Result<T>>>(&self, read: impl Fn() -> F) -> Result<T> {
         let start = Instant::now();
         let mut attempt = 1;
         loop {
-            let failure = match self.once(url).await {
+            let failure = match read().await {
                 Err(error) if error.retryable() && attempt < self.retry.attempts => error,
                 done => return done,
             };
@@ -168,8 +197,41 @@ impl HttpClient {
 
     async fn once(&self, url: &str) -> Result<Answer> {
         let mut response = self.client.get(url).send().await.map_err(transport)?;
+        let body = self.body(&mut response).await?;
+        if response.status() != StatusCode::OK {
+            return Err(refused(&response, &body));
+        }
+        Ok(Answer {
+            body: decode_json(&body)?,
+            limits: limits(response.headers()),
+        })
+    }
+
+    /// Ask once for the stream. A refused opening is an answer as any other error.
+    pub(crate) async fn open(&self) -> Result<Upgraded> {
+        let key = generate_key();
+        let request = self
+            .client
+            .get(self.url("/stream", &[]))
+            .header(CONNECTION, "Upgrade")
+            .header(UPGRADE, "websocket")
+            .header(SEC_WEBSOCKET_VERSION, "13")
+            .header(SEC_WEBSOCKET_KEY, &key);
+        let mut response = request.send().await.map_err(transport)?;
+        if response.status() != StatusCode::SWITCHING_PROTOCOLS {
+            let body = self.body(&mut response).await?;
+            return Err(refused(&response, &body));
+        }
+        let accept = header(response.headers(), SEC_WEBSOCKET_ACCEPT);
+        if accept != Some(derive_accept_key(key.as_bytes()).as_str()) {
+            return Err(Error::protocol("the answer does not open a WebSocket"));
+        }
+        response.upgrade().await.map_err(transport)
+    }
+
+    async fn body(&self, response: &mut Response) -> Result<Vec<u8>> {
         let mut body = Vec::new();
-        while let Some(chunk) = next_chunk(&mut response).await? {
+        while let Some(chunk) = next_chunk(response).await? {
             if body.len() + chunk.as_ref().len() > self.max_body_bytes {
                 return Err(Error::protocol(format!(
                     "the answer exceeds {} bytes",
@@ -178,16 +240,13 @@ impl HttpClient {
             }
             body.extend_from_slice(chunk.as_ref());
         }
-        let status = response.status().as_u16();
-        if status != 200 {
-            let error = api_error(status, response.headers(), &body);
-            return Err(Error::Api(Box::new(error)));
-        }
-        Ok(Answer {
-            body: decode_json(&body)?,
-            limits: limits(response.headers()),
-        })
+        Ok(body)
     }
+}
+
+fn refused(response: &Response, body: &[u8]) -> Error {
+    let status = response.status().as_u16();
+    Error::Api(Box::new(api_error(status, response.headers(), body)))
 }
 
 fn safe_base(text: &str) -> std::result::Result<Url, &'static str> {
@@ -274,19 +333,16 @@ fn api_error(status: u16, headers: &HeaderMap, body: &[u8]) -> ApiError {
     let limits = limits(headers);
     let read = |answer: &Fields<'_>| -> Read<ApiError> {
         let request_id = answer.text("request_id")?;
-        answer.child("error", |error| {
-            Ok(ApiError {
-                status,
-                code: Some(error.text("code")?),
-                message: error.text("message")?,
-                retryable: error.boolean("retryable")?,
-                retry_after_ms: error
-                    .or_null("retry_after_ms", Fields::integer)?
-                    .or(header_ms),
-                details: error.raw_map("details")?,
-                request_id: Some(request_id),
-                limits,
-            })
+        let error = answer.child("error", StreamError::read)?;
+        Ok(ApiError {
+            status,
+            code: Some(error.code),
+            message: error.message,
+            retryable: error.retryable,
+            retry_after_ms: error.retry_after_ms.or(header_ms),
+            details: error.details,
+            request_id: Some(request_id),
+            limits,
         })
     };
     let value = decode_json(body).unwrap_or_default();

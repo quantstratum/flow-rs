@@ -1,0 +1,14 @@
+{
+  "about": "A connection has a limit of streams. The ones that it has go on.",
+  "frames": [
+    {
+      "from": "client",
+      "text": "{\"op\":\"subscribe\",\"id\":\"21\",\"channel\":\"trades\",\"market\":\"ETH\"}"
+    },
+    {
+      "from": "server",
+      "text": "{\"type\":\"error\",\"id\":\"21\",\"stream\":\"trades:ETH\",\"error\":{\"code\":\"too_many_streams\",\"message\":\"This connection has all the streams that it can have.\",\"retryable\":false,\"retry_after_ms\":null,\"details\":{\"max_streams\":20}}}",
+      "action": "fail_request"
+    }
+  ]
+}

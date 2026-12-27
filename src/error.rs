@@ -4,6 +4,8 @@ use std::time::Duration;
 
 use serde_json::{Map, Value};
 
+use crate::decode::{Fields, Read};
+
 /// The result of every read.
 pub type Result<T> = std::result::Result<T, Error>;
 
@@ -25,7 +27,7 @@ pub enum Error {
     Protocol {
         /// What is wrong.
         message: String,
-        /// True only when the body of a 200 is not valid JSON, since it was cut.
+        /// True only when the body of a 200, or a message, is not valid JSON, since it was cut.
         retryable: bool,
     },
 
@@ -36,6 +38,16 @@ pub enum Error {
     /// The total time of the read, retries included, ran out.
     #[error("no answer within {0:?}")]
     DeadlineExceeded(Duration),
+
+    /// The service closed the stream.
+    #[error("the service closed the stream with {code}: {reason}")]
+    #[non_exhaustive]
+    StreamClosed {
+        /// The close code. 1005 when there was none.
+        code: u16,
+        /// For a person. It can be empty.
+        reason: String,
+    },
 }
 
 impl Error {
@@ -51,7 +63,9 @@ impl Error {
             Self::Api(error) => error.retryable,
             Self::Protocol { retryable, .. } => *retryable,
             Self::Transport(_) => true,
-            Self::InvalidArgument(_) | Self::DeadlineExceeded(_) => false,
+            Self::InvalidArgument(_) | Self::DeadlineExceeded(_) | Self::StreamClosed { .. } => {
+                false
+            }
         }
     }
 
@@ -85,6 +99,35 @@ pub struct ApiError {
     pub request_id: Option<String>,
     /// The limits of the key.
     pub limits: Limits,
+}
+
+/// Why the service refused a subscription. It comes in a message, so it has no HTTP status.
+#[derive(Clone, Debug, thiserror::Error)]
+#[error("{code}: {message}")]
+#[non_exhaustive]
+pub struct StreamError {
+    /// The stable name of the error, as it came.
+    pub code: String,
+    /// For a person. Do not read it in a program.
+    pub message: String,
+    /// If the same request can work later.
+    pub retryable: bool,
+    /// The least wait before another try.
+    pub retry_after_ms: Option<u64>,
+    /// The fields that help for this code.
+    pub details: Map<String, Value>,
+}
+
+impl StreamError {
+    pub(crate) fn read(f: &Fields<'_>) -> Read<Self> {
+        Ok(Self {
+            code: f.text("code")?,
+            message: f.text("message")?,
+            retryable: f.boolean("retryable")?,
+            retry_after_ms: f.or_null("retry_after_ms", Fields::integer)?,
+            details: f.raw_map("details")?,
+        })
+    }
 }
 
 /// What the headers say of the limits of the key. `None` when a header is absent or wrong.

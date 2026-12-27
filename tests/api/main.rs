@@ -9,4 +9,5 @@
 
 mod client;
 mod conformance;
+mod stream;
 mod support;

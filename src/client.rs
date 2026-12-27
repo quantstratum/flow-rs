@@ -12,15 +12,16 @@ use crate::models::{
     Book, Candle, Context, Coverage, CoverageReport, Event, EventAnswer, Funding, Market,
     MarketList, Meta, Page, Trade, Window,
 };
+use crate::stream::{FlowStream, Subscription};
 
 /// The address of version 1 of the service.
 pub const BASE_URL: &str = "https://flow.quantstratum.com/api/v1";
 
-fn invalid(message: impl Into<String>) -> Error {
+pub(crate) fn invalid(message: impl Into<String>) -> Error {
     Error::InvalidArgument(message.into())
 }
 
-fn check_text(name: &str, value: &str, longest: usize) -> Result<()> {
+pub(crate) fn check_text(name: &str, value: &str, longest: usize) -> Result<()> {
     if (1..=longest).contains(&value.chars().count()) {
         return Ok(());
     }
@@ -286,6 +287,20 @@ impl FlowClient {
             event: f.child("event", Event::read)?,
             limits: answer.limits,
         })
+    }
+
+    /// Follow these streams live, in one connection that opens with the first message.
+    ///
+    /// The list is fixed. For other streams open another one.
+    ///
+    /// # Errors
+    ///
+    /// `Error::InvalidArgument` for an empty list, a repeated subscription or a wrong market.
+    pub fn stream(
+        &self,
+        subscriptions: impl IntoIterator<Item = Subscription>,
+    ) -> Result<FlowStream> {
+        FlowStream::new(self.http.clone(), subscriptions.into_iter().collect())
     }
 
     fn list<T>(

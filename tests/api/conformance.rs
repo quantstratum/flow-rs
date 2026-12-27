@@ -1,6 +1,6 @@
 //! Every REST example of the contract, through the public client. `CONTRACT` names its commit.
 //!
-//! `stream-*.json` is not read here: the stream comes later.
+//! `stream-*.json` is read in `stream.rs`.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -11,7 +11,7 @@ use quantstratum_flow::{
 };
 use serde_json::{Map, Value, json};
 
-fn examples(prefix: &str) -> Vec<PathBuf> {
+pub fn examples(prefix: &str) -> Vec<PathBuf> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
     let mut paths: Vec<_> = std::fs::read_dir(root)
         .unwrap()
@@ -22,11 +22,11 @@ fn examples(prefix: &str) -> Vec<PathBuf> {
     paths
 }
 
-fn name(path: &Path) -> String {
+pub fn name(path: &Path) -> String {
     path.file_name().unwrap().to_string_lossy().into_owned()
 }
 
-fn read(path: &Path) -> Value {
+pub fn read(path: &Path) -> Value {
     serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap()
 }
 
