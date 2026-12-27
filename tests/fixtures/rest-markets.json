@@ -1,0 +1,29 @@
+{
+  "about": "The catalog, with a perpetual of another list and a spot pair.",
+  "request": {
+    "method": "GET",
+    "path": "/markets",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer qsk_example_not_a_real_key"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Request-Id": "req_example_0001",
+      "X-RateLimit-Limit": "5",
+      "X-RateLimit-Remaining": "4",
+      "X-RateLimit-Reset": "1",
+      "X-Quota-Limit": "10000",
+      "X-Quota-Remaining": "9999",
+      "X-Quota-Reset-Ms": "1798416000000"
+    },
+    "body": "{\"meta\":{\"request_id\":\"req_example_0001\",\"generated_ms\":1798372800000,\"source\":\"public\",\"calculation\":null},\"markets\":[{\"market\":\"ETH\",\"kind\":\"perp\",\"dex\":\"\",\"base\":\"ETH\",\"quote\":\"USD\",\"size_decimals\":4,\"delisted\":false},{\"market\":\"xyz:NVDA\",\"kind\":\"perp\",\"dex\":\"xyz\",\"base\":\"NVDA\",\"quote\":\"USD\",\"size_decimals\":3,\"delisted\":false},{\"market\":\"spot:HYPE-USDC\",\"kind\":\"spot\",\"dex\":\"spot\",\"base\":\"HYPE\",\"quote\":\"USDC\",\"size_decimals\":2,\"delisted\":false}],\"catalog_ms\":1798372770000}"
+  },
+  "expected": {
+    "result": "ok",
+    "rows": 3
+  }
+}

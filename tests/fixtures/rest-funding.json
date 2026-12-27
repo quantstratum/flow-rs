@@ -1,0 +1,37 @@
+{
+  "about": "A rate is a fraction for one hour.",
+  "request": {
+    "method": "GET",
+    "path": "/history/funding",
+    "query": {
+      "market": "xyz:NVDA",
+      "from": 1798286400000,
+      "to": 1798372800000
+    },
+    "headers": {
+      "Authorization": "Bearer qsk_example_not_a_real_key"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Request-Id": "req_example_0001",
+      "X-RateLimit-Limit": "5",
+      "X-RateLimit-Remaining": "4",
+      "X-RateLimit-Reset": "1",
+      "X-Quota-Limit": "10000",
+      "X-Quota-Remaining": "9999",
+      "X-Quota-Reset-Ms": "1798416000000"
+    },
+    "body": "{\"meta\":{\"request_id\":\"req_example_0001\",\"generated_ms\":1798372800000,\"source\":\"public\",\"calculation\":null},\"market\":\"xyz:NVDA\",\"window\":{\"from_ms\":1798286400000,\"to_ms\":1798372800000},\"coverage\":{\"dataset\":\"funding\",\"complete\":true,\"through_ms\":1798372800000,\"gaps\":[]},\"funding\":[{\"event_ms\":1798369200037,\"rate_hourly\":\"-0.0000125\",\"premium\":null}],\"page\":{\"next\":null}}"
+  },
+  "expected": {
+    "result": "ok",
+    "rows": 1,
+    "end": true,
+    "values": {
+      "funding.0.rate_hourly": "-0.0000125"
+    }
+  }
+}

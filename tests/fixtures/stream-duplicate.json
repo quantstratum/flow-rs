@@ -1,0 +1,38 @@
+{
+  "about": "The same sequence again, and an earlier one.",
+  "frames": [
+    {
+      "from": "client",
+      "text": "{\"op\":\"subscribe\",\"id\":\"1\",\"channel\":\"trades\",\"market\":\"ETH\"}"
+    },
+    {
+      "from": "server",
+      "text": "{\"type\":\"subscribed\",\"id\":\"1\",\"stream\":\"trades:ETH\",\"epoch\":\"epoch-example-1\"}",
+      "action": "none"
+    },
+    {
+      "from": "server",
+      "text": "{\"type\":\"snapshot\",\"stream\":\"trades:ETH\",\"epoch\":\"epoch-example-1\",\"sequence\":40,\"generated_ms\":1798372800000,\"data\":{\"trades\":[{\"event_ms\":1798372740000,\"received_ms\":1798372740100,\"trade_id\":9007199254740991,\"side\":\"buy\",\"price\":\"2999.10\",\"size\":\"0.0001\"}]}}",
+      "action": "replace",
+      "applied": 40
+    },
+    {
+      "from": "server",
+      "text": "{\"type\":\"update\",\"stream\":\"trades:ETH\",\"epoch\":\"epoch-example-1\",\"sequence\":41,\"generated_ms\":1798372800000,\"data\":{\"trades\":[{\"event_ms\":1798372740000,\"received_ms\":1798372740100,\"trade_id\":9007199254740991,\"side\":\"buy\",\"price\":\"2999.10\",\"size\":\"0.0001\"}]}}",
+      "action": "apply",
+      "applied": 41
+    },
+    {
+      "from": "server",
+      "text": "{\"type\":\"update\",\"stream\":\"trades:ETH\",\"epoch\":\"epoch-example-1\",\"sequence\":41,\"generated_ms\":1798372800000,\"data\":{\"trades\":[{\"event_ms\":1798372740000,\"received_ms\":1798372740100,\"trade_id\":9007199254740991,\"side\":\"buy\",\"price\":\"2999.10\",\"size\":\"0.0001\"}]}}",
+      "action": "ignore",
+      "applied": 41
+    },
+    {
+      "from": "server",
+      "text": "{\"type\":\"update\",\"stream\":\"trades:ETH\",\"epoch\":\"epoch-example-1\",\"sequence\":40,\"generated_ms\":1798372800000,\"data\":{\"trades\":[{\"event_ms\":1798372740000,\"received_ms\":1798372740100,\"trade_id\":9007199254740991,\"side\":\"buy\",\"price\":\"2999.10\",\"size\":\"0.0001\"}]}}",
+      "action": "ignore",
+      "applied": 41
+    }
+  ]
+}

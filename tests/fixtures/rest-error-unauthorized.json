@@ -1,0 +1,24 @@
+{
+  "about": "No key, or a key that is unknown, expired or revoked.",
+  "request": {
+    "method": "GET",
+    "path": "/events",
+    "query": {},
+    "headers": {}
+  },
+  "response": {
+    "status": 401,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Request-Id": "req_example_0001"
+    },
+    "body": "{\"request_id\":\"req_example_0001\",\"error\":{\"code\":\"unauthorized\",\"message\":\"No key, or a key that is unknown, expired or revoked.\",\"retryable\":false,\"retry_after_ms\":null,\"details\":{}}}"
+  },
+  "expected": {
+    "result": "error",
+    "code": "unauthorized",
+    "status": 401,
+    "retryable": false,
+    "retry_after_ms": null
+  }
+}

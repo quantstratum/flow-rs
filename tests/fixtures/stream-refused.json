@@ -1,0 +1,14 @@
+{
+  "about": "A market that does not exist. The connection stays open.",
+  "frames": [
+    {
+      "from": "client",
+      "text": "{\"op\":\"subscribe\",\"id\":\"1\",\"channel\":\"trades\",\"market\":\"eth\"}"
+    },
+    {
+      "from": "server",
+      "text": "{\"type\":\"error\",\"id\":\"1\",\"stream\":null,\"error\":{\"code\":\"unknown_market\",\"message\":\"No market has this key.\",\"retryable\":false,\"retry_after_ms\":null,\"details\":{\"market\":\"eth\"}}}",
+      "action": "fail_request"
+    }
+  ]
+}

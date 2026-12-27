@@ -1,0 +1,38 @@
+{
+  "about": "A new field, a new reason and a new side. The client keeps the values and does not fail.",
+  "request": {
+    "method": "GET",
+    "path": "/history/trades",
+    "query": {
+      "market": "ETH",
+      "from": 1798371900000,
+      "to": 1798372800000
+    },
+    "headers": {
+      "Authorization": "Bearer qsk_example_not_a_real_key"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Request-Id": "req_example_0001",
+      "X-RateLimit-Limit": "5",
+      "X-RateLimit-Remaining": "4",
+      "X-RateLimit-Reset": "1",
+      "X-Quota-Limit": "10000",
+      "X-Quota-Remaining": "9999",
+      "X-Quota-Reset-Ms": "1798416000000"
+    },
+    "body": "{\"meta\":{\"request_id\":\"req_example_0001\",\"generated_ms\":1798372800000,\"source\":\"recorded\",\"calculation\":null},\"market\":\"ETH\",\"window\":{\"from_ms\":1798371900000,\"to_ms\":1798372800000},\"coverage\":{\"dataset\":\"trades\",\"complete\":false,\"through_ms\":1798372800000,\"gaps\":[{\"from_ms\":1798371900000,\"to_ms\":1798371901000,\"reason\":\"a_new_reason\"}]},\"trades\":[{\"event_ms\":1798372740000,\"received_ms\":1798372740100,\"trade_id\":12,\"side\":\"a_new_side\",\"price\":\"2999.1\",\"size\":\"123456789012345678.000000000000000001\",\"a_new_field\":{\"x\":1}}],\"page\":{\"next\":null},\"another_new_field\":true}"
+  },
+  "expected": {
+    "result": "ok",
+    "rows": 1,
+    "end": true,
+    "values": {
+      "trades.0.side": "a_new_side",
+      "coverage.gaps.0.reason": "a_new_reason"
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "about": "An error without retry ends the request at once.",
+  "request": {
+    "method": "GET",
+    "path": "/events",
+    "query": {
+      "market": "ETH"
+    },
+    "headers": {
+      "Authorization": "Bearer qsk_example_not_a_real_key"
+    }
+  },
+  "responses": [
+    {
+      "status": 429,
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Request-Id": "req_example_0001",
+        "X-RateLimit-Limit": "5",
+        "X-RateLimit-Remaining": "0",
+        "X-RateLimit-Reset": "1",
+        "X-Quota-Limit": "10000",
+        "X-Quota-Remaining": "9999",
+        "X-Quota-Reset-Ms": "1798416000000",
+        "Retry-After": "1"
+      },
+      "body": "{\"request_id\":\"req_example_0001\",\"error\":{\"code\":\"rate_limited\",\"message\":\"Too many requests in this second or at the same time.\",\"retryable\":true,\"retry_after_ms\":800,\"details\":{}}}"
+    },
+    {
+      "status": 429,
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Request-Id": "req_example_0001",
+        "X-RateLimit-Limit": "5",
+        "X-RateLimit-Remaining": "4",
+        "X-RateLimit-Reset": "1",
+        "X-Quota-Limit": "10000",
+        "X-Quota-Remaining": "0",
+        "X-Quota-Reset-Ms": "1798416000000"
+      },
+      "body": "{\"request_id\":\"req_example_0001\",\"error\":{\"code\":\"quota_exceeded\",\"message\":\"The key used its requests of the day. It starts again at details.reset_ms.\",\"retryable\":false,\"retry_after_ms\":null,\"details\":{\"reset_ms\":1798416000000}}}"
+    }
+  ],
+  "expected": {
+    "result": "error",
+    "code": "quota_exceeded",
+    "status": 429,
+    "attempts": 2,
+    "waits_ms": [
+      800
+    ]
+  }
+}

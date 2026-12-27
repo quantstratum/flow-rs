@@ -1,0 +1,35 @@
+[package]
+name = "quantstratum-flow"
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.100.1"
+description = "Read only client for the QuantStratum Flow data API"
+readme = "README.md"
+publish = false
+
+[dependencies]
+fastrand = "2.3"
+httpdate = "1.0"
+reqwest = { version = "0.13", default-features = false, features = ["gzip", "rustls"] }
+serde_json = "1.0"
+thiserror = "2.0"
+tokio = { version = "1.54", features = ["time"] }
+
+[dev-dependencies]
+flate2 = "1.1"
+tokio = { version = "1.54", features = ["io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+indexing_slicing = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"

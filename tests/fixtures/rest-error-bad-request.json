@@ -1,0 +1,32 @@
+{
+  "about": "A parameter is missing, unknown or out of its range. details.parameter names it.",
+  "request": {
+    "method": "GET",
+    "path": "/events",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer qsk_example_not_a_real_key"
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Request-Id": "req_example_0001",
+      "X-RateLimit-Limit": "5",
+      "X-RateLimit-Remaining": "4",
+      "X-RateLimit-Reset": "1",
+      "X-Quota-Limit": "10000",
+      "X-Quota-Remaining": "9999",
+      "X-Quota-Reset-Ms": "1798416000000"
+    },
+    "body": "{\"request_id\":\"req_example_0001\",\"error\":{\"code\":\"bad_request\",\"message\":\"A parameter is missing, unknown or out of its range. details.parameter names it.\",\"retryable\":false,\"retry_after_ms\":null,\"details\":{\"parameter\":\"from\"}}}"
+  },
+  "expected": {
+    "result": "error",
+    "code": "bad_request",
+    "status": 400,
+    "retryable": false,
+    "retry_after_ms": null
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "about": "One event.",
+  "request": {
+    "method": "GET",
+    "path": "/events/j20814-0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer qsk_example_not_a_real_key"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Request-Id": "req_example_0001",
+      "X-RateLimit-Limit": "5",
+      "X-RateLimit-Remaining": "4",
+      "X-RateLimit-Reset": "1",
+      "X-Quota-Limit": "10000",
+      "X-Quota-Remaining": "9999",
+      "X-Quota-Reset-Ms": "1798416000000"
+    },
+    "body": "{\"meta\":{\"request_id\":\"req_example_0001\",\"generated_ms\":1798372800000,\"source\":\"computed\",\"calculation\":\"events@1\"},\"event\":{\"id\":\"j20814-0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a\",\"market\":\"ETH\",\"kind\":\"large-print\",\"rule\":\"L1.1\",\"state\":\"active\",\"start_ms\":1798372740000,\"end_ms\":1798372740000,\"known_ms\":1798372740100,\"parameters\":{\"minimum_quote\":\"250000\"},\"metrics\":{\"notional_quote\":\"299910\",\"price_quote\":\"2999.1\"}}}"
+  },
+  "expected": {
+    "result": "ok"
+  }
+}

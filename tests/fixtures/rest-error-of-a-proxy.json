@@ -1,0 +1,26 @@
+{
+  "about": "An answer that is not JSON. Only the status and the header count.",
+  "request": {
+    "method": "GET",
+    "path": "/events",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer qsk_example_not_a_real_key"
+    }
+  },
+  "response": {
+    "status": 502,
+    "headers": {
+      "Content-Type": "text/html",
+      "Retry-After": "3"
+    },
+    "body": "<html><body>Bad gateway</body></html>"
+  },
+  "expected": {
+    "result": "error",
+    "code": null,
+    "status": 502,
+    "retryable": true,
+    "retry_after_ms": 3000
+  }
+}

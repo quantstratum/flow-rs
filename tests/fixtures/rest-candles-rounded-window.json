@@ -1,0 +1,36 @@
+{
+  "about": "The window grows to whole candles. The last one closes after the to that was asked.",
+  "request": {
+    "method": "GET",
+    "path": "/history/candles",
+    "query": {
+      "market": "ETH",
+      "interval": "1h",
+      "from": 1798369199000,
+      "to": 1798369201000
+    },
+    "headers": {
+      "Authorization": "Bearer qsk_example_not_a_real_key"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Request-Id": "req_example_0001",
+      "X-RateLimit-Limit": "5",
+      "X-RateLimit-Remaining": "4",
+      "X-RateLimit-Reset": "1",
+      "X-Quota-Limit": "10000",
+      "X-Quota-Remaining": "9999",
+      "X-Quota-Reset-Ms": "1798416000000"
+    },
+    "body": "{\"meta\":{\"request_id\":\"req_example_0001\",\"generated_ms\":1798372800000,\"source\":\"computed\",\"calculation\":\"candles@1\"},\"market\":\"ETH\",\"window\":{\"from_ms\":1798365600000,\"to_ms\":1798372800000},\"coverage\":{\"dataset\":\"candles\",\"complete\":true,\"through_ms\":1798372800000,\"gaps\":[]},\"candles\":[],\"page\":{\"next\":null}}"
+  },
+  "expected": {
+    "result": "ok",
+    "rows": 0,
+    "end": true,
+    "complete": true
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "about": "38 digits, the most that a number can have.",
+  "request": {
+    "method": "GET",
+    "path": "/history/trades",
+    "query": {
+      "market": "ETH",
+      "from": 1798371900000,
+      "to": 1798372800000
+    },
+    "headers": {
+      "Authorization": "Bearer qsk_example_not_a_real_key"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Request-Id": "req_example_0001",
+      "X-RateLimit-Limit": "5",
+      "X-RateLimit-Remaining": "4",
+      "X-RateLimit-Reset": "1",
+      "X-Quota-Limit": "10000",
+      "X-Quota-Remaining": "9999",
+      "X-Quota-Reset-Ms": "1798416000000"
+    },
+    "body": "{\"meta\":{\"request_id\":\"req_example_0001\",\"generated_ms\":1798372800000,\"source\":\"recorded\",\"calculation\":null},\"market\":\"ETH\",\"window\":{\"from_ms\":1798371900000,\"to_ms\":1798372800000},\"coverage\":{\"dataset\":\"trades\",\"complete\":true,\"through_ms\":1798372800000,\"gaps\":[]},\"trades\":[{\"event_ms\":1798372740000,\"received_ms\":1798372740100,\"trade_id\":12,\"side\":\"sell\",\"price\":\"2999.1\",\"size\":\"99999999999999999999.999999999999999999\"}],\"page\":{\"next\":null}}"
+  },
+  "expected": {
+    "result": "ok",
+    "rows": 1,
+    "end": true,
+    "values": {
+      "trades.0.size": "99999999999999999999.999999999999999999"
+    }
+  }
+}

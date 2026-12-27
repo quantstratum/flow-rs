@@ -1,0 +1,32 @@
+{
+  "about": "Flow has no recording of this data for this market.",
+  "request": {
+    "method": "GET",
+    "path": "/events",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer qsk_example_not_a_real_key"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Request-Id": "req_example_0001",
+      "X-RateLimit-Limit": "5",
+      "X-RateLimit-Remaining": "4",
+      "X-RateLimit-Reset": "1",
+      "X-Quota-Limit": "10000",
+      "X-Quota-Remaining": "9999",
+      "X-Quota-Reset-Ms": "1798416000000"
+    },
+    "body": "{\"request_id\":\"req_example_0001\",\"error\":{\"code\":\"not_recorded\",\"message\":\"Flow has no recording of this data for this market.\",\"retryable\":false,\"retry_after_ms\":null,\"details\":{\"dataset\":\"funding\"}}}"
+  },
+  "expected": {
+    "result": "error",
+    "code": "not_recorded",
+    "status": 404,
+    "retryable": false,
+    "retry_after_ms": null
+  }
+}

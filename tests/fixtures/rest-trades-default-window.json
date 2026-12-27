@@ -1,0 +1,33 @@
+{
+  "about": "Without from nor to: the answer says the window.",
+  "request": {
+    "method": "GET",
+    "path": "/history/trades",
+    "query": {
+      "market": "ETH"
+    },
+    "headers": {
+      "Authorization": "Bearer qsk_example_not_a_real_key"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Request-Id": "req_example_0001",
+      "X-RateLimit-Limit": "5",
+      "X-RateLimit-Remaining": "4",
+      "X-RateLimit-Reset": "1",
+      "X-Quota-Limit": "10000",
+      "X-Quota-Remaining": "9999",
+      "X-Quota-Reset-Ms": "1798416000000"
+    },
+    "body": "{\"meta\":{\"request_id\":\"req_example_0001\",\"generated_ms\":1798372800000,\"source\":\"recorded\",\"calculation\":null},\"market\":\"ETH\",\"window\":{\"from_ms\":1798371900000,\"to_ms\":1798372800000},\"coverage\":{\"dataset\":\"trades\",\"complete\":true,\"through_ms\":1798372800000,\"gaps\":[]},\"trades\":[],\"page\":{\"next\":null}}"
+  },
+  "expected": {
+    "result": "ok",
+    "rows": 0,
+    "end": true,
+    "complete": true
+  }
+}

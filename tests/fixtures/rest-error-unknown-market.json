@@ -1,0 +1,34 @@
+{
+  "about": "No market has this key. Case counts.",
+  "request": {
+    "method": "GET",
+    "path": "/history/trades",
+    "query": {
+      "market": "eth"
+    },
+    "headers": {
+      "Authorization": "Bearer qsk_example_not_a_real_key"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Request-Id": "req_example_0001",
+      "X-RateLimit-Limit": "5",
+      "X-RateLimit-Remaining": "4",
+      "X-RateLimit-Reset": "1",
+      "X-Quota-Limit": "10000",
+      "X-Quota-Remaining": "9999",
+      "X-Quota-Reset-Ms": "1798416000000"
+    },
+    "body": "{\"request_id\":\"req_example_0001\",\"error\":{\"code\":\"unknown_market\",\"message\":\"No market has this key. Case counts.\",\"retryable\":false,\"retry_after_ms\":null,\"details\":{\"market\":\"eth\"}}}"
+  },
+  "expected": {
+    "result": "error",
+    "code": "unknown_market",
+    "status": 404,
+    "retryable": false,
+    "retry_after_ms": null
+  }
+}
