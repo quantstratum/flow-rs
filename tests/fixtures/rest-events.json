@@ -22,7 +22,7 @@
       "X-Quota-Remaining": "9999",
       "X-Quota-Reset-Ms": "1798416000000"
     },
-    "body": "{\"meta\":{\"request_id\":\"req_example_0001\",\"generated_ms\":1798372800000,\"source\":\"computed\",\"calculation\":\"events@1\"},\"window\":{\"from_ms\":1798286400000,\"to_ms\":1798372800000},\"coverage\":{\"dataset\":\"events\",\"complete\":true,\"through_ms\":1798372800000,\"gaps\":[]},\"events\":[{\"id\":\"j20814-0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a\",\"market\":\"ETH\",\"kind\":\"large-print\",\"rule\":\"L1.1\",\"state\":\"active\",\"start_ms\":1798372740000,\"end_ms\":1798372740000,\"known_ms\":1798372740100,\"parameters\":{\"minimum_quote\":\"250000\"},\"metrics\":{\"notional_quote\":\"299910\",\"price_quote\":\"2999.1\"}}],\"page\":{\"next\":null},\"withheld\":0}"
+    "body": "{\"meta\":{\"request_id\":\"req_example_0001\",\"generated_ms\":1798372800000,\"source\":\"computed\",\"calculation\":\"events@1\"},\"window\":{\"from_ms\":1798286400000,\"to_ms\":1798372800000},\"coverage\":{\"dataset\":\"events\",\"complete\":true,\"through_ms\":1798372800000,\"gaps\":[]},\"events\":[{\"id\":\"j20814-0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a\",\"market\":\"ETH\",\"kind\":\"large-print\",\"rule\":\"L1.1\",\"state\":\"active\",\"start_ms\":1798372740000,\"end_ms\":1798372740000,\"known_ms\":1798372740100,\"parameters\":{\"minimum_quote\":\"250000\"},\"metrics\":{\"notional_quote\":\"299910\",\"price_quote\":\"2999.1\",\"reported_side\":\"buy\"}}],\"page\":{\"next\":null},\"withheld\":0}"
   },
   "expected": {
     "result": "ok",

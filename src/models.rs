@@ -338,8 +338,9 @@ pub struct Event {
     pub known_ms: u64,
     /// What the rule used, as text. Some are not numbers.
     pub parameters: BTreeMap<String, String>,
-    /// The measures by name.
-    pub metrics: BTreeMap<String, Decimal>,
+    /// The measures by name. Each value is a decimal or a word, such as `buy` in `reported_side`.
+    /// Parse as a [`Decimal`] only one that you know.
+    pub metrics: BTreeMap<String, String>,
 }
 
 impl Event {
@@ -354,7 +355,7 @@ impl Event {
             end_ms: f.integer("end_ms")?,
             known_ms: f.integer("known_ms")?,
             parameters: f.map("parameters", Fields::text)?,
-            metrics: f.map("metrics", Fields::decimal)?,
+            metrics: f.map("metrics", Fields::text)?,
         })
     }
 }
