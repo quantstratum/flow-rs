@@ -569,6 +569,67 @@ async fn lost(stream: &mut FlowStream) -> (Error, Duration) {
 }
 
 #[tokio::test]
+async fn the_waits_grow_until_a_connection_lasts() {
+    let mut visits = vec![Open(vec![
+        subscribe("1", "trades", "ETH"),
+        data("snapshot", "trades:ETH", 1),
+        Close(1001),
+    ])];
+    for pause in [0, 0, 0, 0, 0, 0, 0, 450] {
+        visits.push(Open(vec![
+            resume("1", "e", 1),
+            resumed("1"),
+            Pause(pause),
+            Close(1001),
+        ]));
+    }
+    let server = Server::start(visits).await;
+    let retry = RetryPolicy {
+        attempts: 1,
+        base: Duration::from_millis(10),
+        cap: Duration::from_millis(400),
+    };
+    let client = server.builder().retry(retry).build().unwrap();
+    let mut stream = client.stream([Subscription::trades("ETH")]).unwrap();
+    let mut waits = Vec::new();
+    while waits.len() < 9 {
+        if let Some(StreamMessage::Disconnected { retry_in, .. }) = next(&mut stream).await.unwrap()
+        {
+            waits.push(retry_in);
+        }
+    }
+    // They are random: three small ones in a row by chance happen once in 60,000 runs.
+    let small = Duration::from_millis(20);
+    assert!(waits[5..8].iter().any(|wait| *wait > small), "{waits:?}");
+    assert!(waits[8] <= small, "{waits:?}");
+    server.done().await;
+}
+
+#[tokio::test]
+async fn a_loss_does_not_shorten_the_wait_of_a_subscription() {
+    let server = Server::start(vec![
+        Open(vec![
+            subscribe("1", "trades", "ETH"),
+            error(json!("1"), "unavailable", true, json!(300)),
+            Close(1001),
+        ]),
+        Open(vec![
+            subscribe("1", "trades", "ETH"),
+            data("snapshot", "trades:ETH", 1),
+            UntilLeft,
+        ]),
+    ])
+    .await;
+    let start = Instant::now();
+    let mut stream = server.follow([Subscription::trades("ETH")]);
+    assert_eq!(told(&mut stream).await, "disconnected");
+    assert_eq!(told(&mut stream).await, "trades snapshot 1");
+    assert!(start.elapsed() >= Duration::from_millis(300));
+    drop(stream);
+    server.done().await;
+}
+
+#[tokio::test]
 async fn too_many_connections_wait_what_the_last_error_says_or_a_minute() {
     let server = Server::start(vec![
         Open(vec![

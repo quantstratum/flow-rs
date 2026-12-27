@@ -201,6 +201,8 @@ struct Session {
     /// How long the client waited since the last frame.
     silence: Duration,
     retry_after_ms: Option<u64>,
+    /// When it gave its first snapshot or resumed.
+    good_since: Option<Instant>,
 }
 
 impl Session {
@@ -406,6 +408,11 @@ impl FlowStream {
                 _ => State::Waiting,
             };
         }
+        // Each opening costs a request of the quota, so a short connection does not end the growth.
+        let good_since = self.session.good_since.take();
+        if good_since.is_some_and(|since| since.elapsed() >= self.http.retry().cap) {
+            self.failures = 0;
+        }
         self.failures = self.failures.saturating_add(1);
         let retry_in = wait
             .or(error.retry_after())
@@ -488,7 +495,7 @@ impl FlowStream {
             track.retry_at = None;
             track.failures = 0;
             track.lost = false;
-            self.failures = 0;
+            self.session.good_since.get_or_insert_with(Instant::now);
             return Ok(Some(message));
         }
         Ok(follows(track, &mut self.session, &epoch, sequence).then_some(message))
@@ -525,7 +532,7 @@ impl FlowStream {
             return Ok(None);
         }
         track.state = State::Live(position.clone());
-        self.failures = 0;
+        self.session.good_since.get_or_insert_with(Instant::now);
         // A resume inside one connection is not news for the caller.
         let news = std::mem::take(&mut track.lost);
         Ok(news.then(|| StreamMessage::Resumed {
