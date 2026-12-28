@@ -408,7 +408,8 @@ impl<T> ListRequest<T> {
         self
     }
 
-    /// Start at this page: the `next_cursor` of the one before, with the same other parameters.
+    /// Start at this page: the `next_cursor` of the one before, for the same market and method.
+    /// The limit can change.
     pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
         self.query.cursor = Some(cursor.into());
         self

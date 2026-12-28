@@ -1,5 +1,5 @@
 {
-  "about": "Too many requests in this second or at the same time.",
+  "about": "Too many requests in this second, or too many connections.",
   "request": {
     "method": "GET",
     "path": "/events",
