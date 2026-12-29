@@ -98,7 +98,7 @@ async fn list<T>(
 ) -> Result<Seen, Error> {
     for (name, value) in query {
         request = match name.as_str() {
-            "market" | "interval" => request,
+            "market" | "interval" | "kind" => request,
             "from" => request.from_ms(value.as_u64().unwrap()),
             "to" => request.to_ms(value.as_u64().unwrap()),
             "limit" => request.limit(u32::try_from(value.as_u64().unwrap()).unwrap()),
@@ -179,6 +179,9 @@ async fn call(flow: &FlowClient, request: &Value, all: bool) -> Result<Seen, Err
             let mut events = flow.events();
             if query.contains_key("market") {
                 events = events.market(market);
+            }
+            if query.contains_key("kind") {
+                events = events.kind(text("kind"));
             }
             list(events, query, all, |_| vec![]).await
         }
@@ -261,7 +264,7 @@ fn check(result: Result<Seen, Error>, expected: &Value, example: &str) {
 #[tokio::test]
 async fn every_rest_example() {
     let paths = examples("rest-");
-    assert_eq!(paths.len(), 39);
+    assert_eq!(paths.len(), 41);
     for path in paths {
         let example = name(&path);
         let case = read(&path);
@@ -305,6 +308,35 @@ async fn every_rest_example() {
                 targets.as_array().unwrap().contains(&json!(target)),
                 "{example}"
             );
+        }
+    }
+}
+
+#[tokio::test]
+async fn the_kinds_that_were_not_examined() {
+    let path = examples("rest-events-kind-not-examined").remove(0);
+    let response = read(&path)["response"].clone();
+    let whole: Value = serde_json::from_str(response["body"].as_str().unwrap()).unwrap();
+    for (listed, count) in [("one", Some(1)), ("none", Some(0)), ("absent", None)] {
+        let mut body = whole.clone();
+        let coverage = body["coverage"].as_object_mut().unwrap();
+        match listed {
+            "none" => drop(coverage.insert("not_examined".to_owned(), json!([]))),
+            "absent" => drop(coverage.remove("not_examined")),
+            _ => {}
+        }
+        let mut response = response.clone();
+        response["body"] = Value::String(body.to_string());
+        let server = Server::start(vec![reply(&response)]).await;
+        let flow = server.builder().build().unwrap();
+        let request = flow.events().market("SOL").kind("depth-shock");
+        let found = request.page().await.unwrap().coverage.not_examined;
+        assert_eq!(found.as_ref().map(Vec::len), count, "{listed}");
+        for one in found.iter().flatten() {
+            assert_eq!(one.kind, "depth-shock");
+            assert_eq!(one.from_ms, 1_798_286_400_000);
+            assert_eq!(one.to_ms, 1_798_372_800_000);
+            assert_eq!(one.reason, "not_applied");
         }
     }
 }

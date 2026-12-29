@@ -1,0 +1,28 @@
+{
+  "about": "One event at four prices: its amounts are by steps, and the start of a step is not a traded price.",
+  "request": {
+    "method": "GET",
+    "path": "/events/w20815-0b0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a",
+    "query": {},
+    "headers": {
+      "Authorization": "Bearer qsk_example_not_a_real_key"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Request-Id": "req_example_0001",
+      "X-RateLimit-Limit": "5",
+      "X-RateLimit-Remaining": "4",
+      "X-RateLimit-Reset": "1",
+      "X-Quota-Limit": "10000",
+      "X-Quota-Remaining": "9999",
+      "X-Quota-Reset-Ms": "1798416000000"
+    },
+    "body": "{\"meta\":{\"request_id\":\"req_example_0001\",\"generated_ms\":1798372800000,\"source\":\"computed\",\"calculation\":\"events@1\"},\"event\":{\"id\":\"w20815-0b0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a\",\"market\":\"xyz:INTC\",\"kind\":\"large-print\",\"rule\":\"L2.1\",\"state\":\"active\",\"start_ms\":1798372740000,\"end_ms\":1798372740000,\"known_ms\":1798372750200,\"parameters\":{\"minimum_quote\":\"60000\",\"minimum_instant_quote\":\"250000\"},\"metrics\":{\"notional_quote\":\"784159\",\"size_base\":\"14000\",\"reported_side\":\"buy\",\"prints\":\"9\",\"large_prints\":\"4\",\"largest_quote\":\"280030\",\"prices\":\"4\",\"low_quote\":\"56.005\",\"high_quote\":\"56.033\",\"average_quote\":\"56.0114\",\"step_quote\":\"0.002\",\"steps\":\"56.004=280025 56.006=280030 56.018=112038 56.032=112066\"}}}"
+  },
+  "expected": {
+    "result": "ok"
+  }
+}

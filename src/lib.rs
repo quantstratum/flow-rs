@@ -14,6 +14,6 @@ pub use error::{ApiError, Error, Limits, Result, StreamError};
 pub use http::{ApiKey, RetryPolicy};
 pub use models::{
     Book, Candle, Context, Coverage, CoverageReport, Event, EventAnswer, Funding, Gap, Level,
-    Market, MarketList, Meta, Page, Trade, Window,
+    Market, MarketList, Meta, Page, Trade, Unexamined, Window,
 };
 pub use stream::{BookData, Channel, FlowStream, StreamMessage, Subscription, TradesData};

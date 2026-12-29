@@ -1,0 +1,35 @@
+{
+  "about": "Flow did not look for this kind in the market, so the empty list says nothing about it. The part is a gap, and not_examined says why.",
+  "request": {
+    "method": "GET",
+    "path": "/events",
+    "query": {
+      "market": "SOL",
+      "kind": "depth-shock"
+    },
+    "headers": {
+      "Authorization": "Bearer qsk_example_not_a_real_key"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Request-Id": "req_example_0001",
+      "X-RateLimit-Limit": "5",
+      "X-RateLimit-Remaining": "4",
+      "X-RateLimit-Reset": "1",
+      "X-Quota-Limit": "10000",
+      "X-Quota-Remaining": "9999",
+      "X-Quota-Reset-Ms": "1798416000000"
+    },
+    "body": "{\"meta\":{\"request_id\":\"req_example_0001\",\"generated_ms\":1798372800000,\"source\":\"computed\",\"calculation\":\"events@1\"},\"window\":{\"from_ms\":1798286400000,\"to_ms\":1798372800000},\"coverage\":{\"dataset\":\"events\",\"complete\":false,\"through_ms\":1798372800000,\"gaps\":[{\"from_ms\":1798286400000,\"to_ms\":1798372800000,\"reason\":\"not_examined\"}],\"not_examined\":[{\"kind\":\"depth-shock\",\"from_ms\":1798286400000,\"to_ms\":1798372800000,\"reason\":\"not_applied\"}]},\"events\":[],\"page\":{\"next\":null},\"withheld\":0}"
+  },
+  "expected": {
+    "result": "ok",
+    "rows": 0,
+    "end": true,
+    "complete": false,
+    "gaps": 1
+  }
+}

@@ -80,6 +80,31 @@ impl Gap {
     }
 }
 
+/// A kind of event that Flow did not look for in the part `[from_ms, to_ms)` of the window.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct Unexamined {
+    /// The same values as the `kind` of an event.
+    pub kind: String,
+    /// Included.
+    pub from_ms: u64,
+    /// Not included.
+    pub to_ms: u64,
+    /// Such as `not_applied` or `no_level`. Other values can be added.
+    pub reason: String,
+}
+
+impl Unexamined {
+    pub(crate) fn read(f: &Fields<'_>) -> Read<Self> {
+        Ok(Self {
+            kind: f.text("kind")?,
+            from_ms: f.integer("from_ms")?,
+            to_ms: f.integer("to_ms")?,
+            reason: f.text("reason")?,
+        })
+    }
+}
+
 /// What is missing. No rows and complete is a quiet market; no rows and a gap is not known.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -92,6 +117,9 @@ pub struct Coverage {
     pub through_ms: Option<u64>,
     /// The parts where data can be missing.
     pub gaps: Vec<Gap>,
+    /// Only in the events of one market: the kinds that Flow did not look for, also when
+    /// `complete` is true. Empty is that it looked for all. `None` is that it does not say.
+    pub not_examined: Option<Vec<Unexamined>>,
 }
 
 impl Coverage {
@@ -101,6 +129,7 @@ impl Coverage {
             complete: f.boolean("complete")?,
             through_ms: f.or_null("through_ms", Fields::integer)?,
             gaps: f.rows("gaps", Gap::read)?,
+            not_examined: f.rows_if_there("not_examined", Unexamined::read)?,
         })
     }
 }

@@ -136,6 +136,19 @@ impl<'a> Fields<'a> {
             .collect()
     }
 
+    /// None when the field is not there. Null is still an error.
+    pub(crate) fn rows_if_there<T>(
+        &self,
+        name: &str,
+        read: impl Fn(&Fields<'_>) -> Read<T>,
+    ) -> Read<Option<Vec<T>>> {
+        if self.0.contains_key(name) {
+            self.rows(name, read).map(Some)
+        } else {
+            Ok(None)
+        }
+    }
+
     pub(crate) fn map<T>(
         &self,
         name: &str,
