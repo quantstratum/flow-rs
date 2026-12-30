@@ -3,6 +3,7 @@ name = "quantstratum-flow"
 version = "0.2.0"
 edition = "2024"
 rust-version = "1.100.1"
+license = "MIT"
 description = "Read only client for the QuantStratum Flow data API"
 readme = "README.md"
 publish = false

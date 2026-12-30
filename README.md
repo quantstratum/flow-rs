@@ -1,3 +1,4 @@
+[![License](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 [![Version](https://img.shields.io/github/v/tag/quantstratum/flow-rs?label=version)](https://github.com/quantstratum/flow-rs/tags)
 [![Flow API](https://img.shields.io/badge/flow%20api-v1%20draft%205-purple)](./CONTRACT)
 [![Rust](https://img.shields.io/badge/rust-1.100.1%2B-orange)](#installation)
@@ -365,6 +366,7 @@ flow-rs/
 ├── examples/             # history.rs and live.rs
 ├── tests/                # Tests, and the fixtures of the contract
 ├── CONTRACT              # Commit of the contract
+├── LICENSE
 ├── Makefile
 ├── clippy.toml
 ├── rust-toolchain.toml
@@ -396,7 +398,7 @@ It needs only the toolchain that [`rust-toolchain.toml`](./rust-toolchain.toml) 
 
 ## License
 
-There is no license yet, so all rights are reserved until one is published here.
+MIT; see [LICENSE](./LICENSE). It covers this client. The Flow service is proprietary software of QuantStratum.
 
 ## Contact Information
 
