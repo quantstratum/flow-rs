@@ -106,7 +106,7 @@ It needs Rust 1.100.1 or later, edition 2024, and a tokio runtime. The package i
 
 ```toml
 [dependencies]
-quantstratum-flow = { git = "https://github.com/quantstratum/flow-rs.git", tag = "v0.2.0" }
+quantstratum-flow = { git = "https://github.com/quantstratum/flow-rs.git", tag = "v0.2.1" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
